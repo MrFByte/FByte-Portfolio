@@ -1,0 +1,27 @@
+---
+/**
+ * Inner pages (Journey, Work, Blog): nav, one main region, an optional
+ * "up next" link to keep visitors moving, and the footer.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Nav from '../components/layout/Nav.astro';
+import Footer from '../components/layout/Footer.astro';
+import NextPage from '../components/layout/NextPage.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  next?: { label: string; href: string; teaser: string };
+}
+
+const { title, description, next } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Nav />
+  <main id="main">
+    <slot />
+    {next && <NextPage {...next} />}
+  </main>
+  <Footer />
+</BaseLayout>

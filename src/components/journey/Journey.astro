@@ -1,0 +1,93 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import JourneyTrack from './JourneyTrack.astro';
+import JourneyPanel from './JourneyPanel.astro';
+import { journey } from '../../data/journey';
+
+const first = journey[0]?.year ?? '';
+const last = journey.at(-1)?.year ?? '';
+---
+
+<section id="journey" class="sec container" aria-labelledby="journey-title" data-journey>
+  <SectionHeader index="01" eyebrow="My Journey" title={`${first} → ${last}`} id="journey-title" level={1}>
+    <p class="intro">Latest first. Pick a year, or step back with the arrows to see how each stop built the next.</p>
+  </SectionHeader>
+
+  <JourneyTrack chapters={journey} />
+
+  {
+    journey.map((chapter, i) => (
+      <JourneyPanel chapter={chapter} index={i} total={journey.length} next={journey[i + 1]} />
+    ))
+  }
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-journey]');
+  const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[data-journey-tab]') ?? [])];
+  const panels = [...(root?.querySelectorAll<HTMLElement>('[data-journey-panel]') ?? [])];
+  const fill = root?.querySelector<HTMLElement>('[data-journey-fill]');
+  const count = tabs.length;
+  let current = 0;
+
+  const select = (target: number, moveFocus = false) => {
+    const next = ((target % count) + count) % count;
+    if (next === current && !moveFocus) return;
+    current = next;
+
+    tabs.forEach((tab, i) => {
+      const active = i === next;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('done', i < next);
+    });
+
+    panels.forEach((panel, i) => {
+      panel.hidden = i !== next;
+      panel.classList.remove('swap');
+    });
+    const panel = panels[next];
+    if (panel) {
+      void panel.offsetWidth; // restart the swap animation
+      panel.classList.add('swap');
+    }
+
+    if (fill) fill.style.width = `${(next / (count - 1)) * 100}%`;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    tabs[next]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    if (moveFocus) tabs[next]?.focus();
+  };
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('keydown', (event) => {
+      const moves: Record<string, number> = {
+        ArrowRight: i + 1,
+        ArrowLeft: i - 1,
+        Home: 0,
+        End: count - 1,
+      };
+      const to = moves[event.key];
+      if (to === undefined) return;
+      event.preventDefault();
+      select(to, true);
+    });
+  });
+
+  root?.querySelectorAll<HTMLButtonElement>('[data-journey-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      select(current + Number(button.dataset.journeyStep));
+      // Keep focus on the matching control in the newly shown panel.
+      const step = button.dataset.journeyStep;
+      panels[current]?.querySelector<HTMLButtonElement>(`[data-journey-step="${step}"]`)?.focus();
+    });
+  });
+</script>
+
+<style>
+  .intro {
+    max-width: 360px;
+    color: var(--mute);
+    line-height: 1.6;
+  }
+</style>

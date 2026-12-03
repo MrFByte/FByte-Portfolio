@@ -1,0 +1,12 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Blog from '../components/blog/Blog.astro';
+---
+
+<PageLayout
+  title="Blog — Farhan Mahmood"
+  description="Articles by Farhan Mahmood on algorithms, database design and software engineering, written to be simple and practical."
+  next={{ label: 'Contact', href: '/#contact', teaser: 'Hiring, freelance, or just want to talk? Say hello.' }}
+>
+  <Blog />
+</PageLayout>

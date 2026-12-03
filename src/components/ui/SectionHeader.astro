@@ -1,0 +1,41 @@
+---
+/**
+ * Eyebrow + large display heading, with an optional right-hand slot.
+ * level 1 when the section is the whole page, so every page has one h1.
+ */
+interface Props {
+  index: string;
+  eyebrow: string;
+  title: string;
+  id: string;
+  level?: 1 | 2;
+}
+
+const { index, eyebrow, title, id, level = 2 } = Astro.props;
+const Heading = level === 1 ? 'h1' : 'h2';
+---
+
+<div class="head reveal">
+  <div>
+    <p class="eyebrow">{index} / {eyebrow}</p>
+    <Heading class="display h2" id={id}>{title}</Heading>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .h2 {
+    margin-top: 12px;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.02;
+  }
+</style>

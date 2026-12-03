@@ -1,0 +1,70 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import TextLink from '../ui/TextLink.astro';
+import FilterTabs from './FilterTabs.astro';
+import ProjectCard from './ProjectCard.astro';
+import { allProjectsUrl, projects } from '../../data/projects';
+---
+
+<section id="work" class="sec container" aria-labelledby="work-title" data-work>
+  <SectionHeader index="02" eyebrow="Selected Work" title="Things I've built" id="work-title" level={1}>
+    <FilterTabs />
+  </SectionHeader>
+
+  <p class="sr-only" aria-live="polite" data-work-status></p>
+
+  <div class="works">
+    {projects.map((project, i) => <ProjectCard project={project} number={i + 1} />)}
+  </div>
+
+  <div class="more">
+    <TextLink href={allProjectsUrl} glyph="↗">More on GitHub</TextLink>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  const buttons = [...(root?.querySelectorAll<HTMLButtonElement>('[data-filter]') ?? [])];
+  const cards = [...(root?.querySelectorAll<HTMLElement>('[data-category]') ?? [])];
+  const status = root?.querySelector<HTMLElement>('[data-work-status]');
+
+  const apply = (filter: string) => {
+    let shown = 0;
+    cards.forEach((card) => {
+      const match = filter === 'All' || card.dataset.category === filter;
+      card.hidden = !match;
+      if (match) shown += 1;
+    });
+    buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+    });
+    if (status) {
+      const label = filter === 'All' ? 'all' : filter;
+      status.textContent = `Showing ${shown} ${label} project${shown === 1 ? '' : 's'}`;
+    }
+  };
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => apply(button.dataset.filter ?? 'All'));
+  });
+</script>
+
+<style>
+  .works {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+
+  .more {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  @media (max-width: 960px) {
+    .works {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

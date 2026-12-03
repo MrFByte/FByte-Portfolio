@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import TagList from '../ui/TagList.astro';
+import TextLink from '../ui/TextLink.astro';
+import type { Project } from '../../data/projects';
+
+interface Props {
+  project: Project;
+  number: number;
+}
+
+const { project, number } = Astro.props;
+const num = String(number).padStart(2, '0');
+const headingId = `project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<article class="card reveal" data-category={project.category} aria-labelledby={headingId}>
+  <div class="shot">
+    {
+      project.image ? (
+        <Image
+          class="img"
+          src={project.image}
+          alt={`Screenshot of ${project.title}`}
+          inferSize
+          widths={[480, 960]}
+          sizes="(max-width: 960px) 100vw, 580px"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        <div class="pattern">
+          <span class="mono badge">Screenshot coming soon</span>
+          <span class="display num" aria-hidden="true">
+            {num}
+          </span>
+        </div>
+      )
+    }
+  </div>
+  <div class="body">
+    <p class="mono cat">{project.category}</p>
+    <h3 class="display title" id={headingId}>{project.title}</h3>
+    <p class="desc">{project.summary}</p>
+    <TagList items={project.stack} label="Tech stack" />
+    <div class="links">
+      {
+        project.demoUrl && (
+          <TextLink href={project.demoUrl} glyph="↗" srLabel={`of ${project.title}`}>
+            Live demo
+          </TextLink>
+        )
+      }
+      {
+        project.codeUrl && (
+          <TextLink href={project.codeUrl} glyph="↗" srLabel={`repository for ${project.title}`}>
+            GitHub
+          </TextLink>
+        )
+      }
+      {!project.demoUrl && !project.codeUrl && <p class="mono offline">Hardware build · no public repo</p>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    transition:
+      transform 0.4s var(--ease),
+      box-shadow 0.4s,
+      border-color 0.3s;
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  .shot {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-bottom: 1px solid var(--edge);
+    background: linear-gradient(135deg, var(--card2), var(--bg));
+  }
+
+  .img,
+  .pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .img {
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .pattern {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .badge {
+    padding: 8px 14px;
+    border: 1px dashed var(--edge);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    color: var(--mute);
+    font-size: 12px;
+  }
+
+  .num {
+    position: absolute;
+    right: 20px;
+    bottom: 6px;
+    color: var(--edge);
+    font-size: 96px;
+    line-height: 1;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: var(--fg);
+      box-shadow: 0 30px 60px -30px var(--glow);
+    }
+
+    .card:hover .img,
+    .card:hover .pattern {
+      transform: scale(1.06);
+    }
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px;
+  }
+
+  .cat,
+  .offline {
+    color: var(--mute);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+
+  .desc {
+    color: var(--mute);
+    line-height: 1.65;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: auto;
+    padding-top: 8px;
+    min-height: var(--tap);
+  }
+
+  @media (max-width: 720px) {
+    .body {
+      padding: 24px 20px;
+    }
+  }
+</style>

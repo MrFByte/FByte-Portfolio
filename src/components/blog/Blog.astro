@@ -1,0 +1,30 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import TextLink from '../ui/TextLink.astro';
+import PostCard from './PostCard.astro';
+import { allPostsUrl, posts } from '../../data/content';
+---
+
+<section id="blog" class="sec container" aria-labelledby="blog-title">
+  <SectionHeader index="03" eyebrow="Writing" title="From the blog" id="blog-title" level={1}>
+    <TextLink href={allPostsUrl} glyph="→">All posts</TextLink>
+  </SectionHeader>
+
+  <div class="blogs">
+    {posts.map((post) => <PostCard post={post} />)}
+  </div>
+</section>
+
+<style>
+  .blogs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  @media (max-width: 960px) {
+    .blogs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

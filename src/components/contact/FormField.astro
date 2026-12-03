@@ -1,0 +1,104 @@
+---
+/** Labelled input or textarea styled for the inverted contact card. */
+interface Props {
+  id: string;
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea';
+  placeholder?: string;
+  autocomplete?: string;
+  required?: boolean;
+  optional?: boolean;
+}
+
+const {
+  id,
+  name,
+  label,
+  type = 'text',
+  placeholder,
+  autocomplete,
+  required = false,
+  optional = false,
+} = Astro.props;
+---
+
+<div class="field">
+  <label for={id} class="mono">
+    {label}
+    {optional && <span class="opt">(optional)</span>}
+  </label>
+  {
+    type === 'textarea' ? (
+      <textarea class="inp" id={id} name={name} rows={5} placeholder={placeholder} required={required} />
+    ) : (
+      <input
+        class="inp"
+        id={id}
+        name={name}
+        type={type}
+        placeholder={placeholder}
+        autocomplete={autocomplete}
+        required={required}
+      />
+    )
+  }
+</div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .opt {
+    margin-left: 6px;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 0.7;
+  }
+
+  .inp {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--inv-fg) 25%, transparent);
+    border-radius: 14px;
+    outline: none;
+    background: color-mix(in srgb, var(--inv-fg) 6%, transparent);
+    color: var(--inv-fg);
+    /* 16px+ keeps iOS Safari from zooming into the field on focus */
+    font: 400 16px var(--font-body);
+    transition:
+      border-color var(--t-fast),
+      background-color var(--t-fast),
+      box-shadow var(--t-fast);
+  }
+
+  textarea.inp {
+    resize: vertical;
+  }
+
+  .inp::placeholder {
+    color: color-mix(in srgb, var(--inv-fg) 55%, transparent);
+  }
+
+  .inp:focus-visible {
+    border-color: var(--inv-fg);
+    background: color-mix(in srgb, var(--inv-fg) 10%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--inv-fg) 22%, transparent);
+  }
+
+  .inp:user-invalid {
+    border-color: var(--inv-danger);
+  }
+</style>

@@ -1,0 +1,171 @@
+---
+import Icon from '../ui/Icon.astro';
+import TagList from '../ui/TagList.astro';
+import type { Chapter } from '../../data/journey';
+
+interface Props {
+  chapter: Chapter;
+  index: number;
+  total: number;
+  next?: Chapter;
+}
+
+const { chapter, index, total, next } = Astro.props;
+---
+
+<div
+  class="detail"
+  role="tabpanel"
+  id={`journey-panel-${index}`}
+  aria-labelledby={`journey-tab-${index}`}
+  hidden={index !== 0}
+  data-journey-panel
+>
+  <div class="year-col">
+    <p class="mono chapter">Chapter {total - index} of {total}</p>
+    <p class="display bigyear" aria-hidden="true">{chapter.year}</p>
+  </div>
+  <div class="body">
+    <h3 class="display title">{chapter.title}</h3>
+    <p class="mono place">{chapter.place}</p>
+    <p class="text">{chapter.body}</p>
+    <TagList items={chapter.tags} label="Keywords" />
+    <div class="controls">
+      <button type="button" class="ctrl" data-journey-step="-1" aria-label="Later chapter">
+        <Icon name="chevron-left" />
+      </button>
+      <button type="button" class="ctrl" data-journey-step="1" aria-label="Earlier chapter">
+        <Icon name="chevron-right" />
+      </button>
+      <span class="mono hint">{next ? `Earlier: ${next.year}` : 'Where it began'}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .detail {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 40px;
+    align-items: center;
+    padding: 48px;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-xl);
+    background: var(--card);
+  }
+
+  .detail[hidden] {
+    display: none;
+  }
+
+  .detail::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(60% 90% at 0% 0%, var(--glow), transparent 70%);
+    pointer-events: none;
+  }
+
+  .detail:global(.swap) {
+    animation: swap var(--t-slow) var(--ease);
+  }
+
+  @keyframes swap {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .year-col,
+  .body {
+    position: relative;
+  }
+
+  .chapter,
+  .place,
+  .hint {
+    color: var(--mute);
+  }
+
+  .chapter {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .bigyear {
+    font-size: clamp(80px, 12vw, 160px);
+    line-height: 0.9;
+    background: linear-gradient(180deg, var(--fg), color-mix(in srgb, var(--fg) 25%, transparent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .title {
+    font-size: clamp(30px, 3.4vw, 44px);
+    line-height: 1.1;
+  }
+
+  .place {
+    margin-top: -8px;
+    font-size: 13px;
+  }
+
+  .text {
+    color: var(--mute);
+    font-size: 17px;
+    line-height: 1.7;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  .ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--fg);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  @media (hover: hover) {
+    .ctrl:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
+  }
+
+  .ctrl:active {
+    transform: scale(0.94);
+  }
+
+  .hint {
+    margin-left: 6px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 960px) {
+    .detail {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding: 32px 24px;
+    }
+  }
+</style>

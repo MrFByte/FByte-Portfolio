@@ -1,0 +1,62 @@
+---
+/** Large "Up next" link at the end of an inner page. */
+interface Props {
+  label: string;
+  href: string;
+  teaser: string;
+}
+
+const { label, href, teaser } = Astro.props;
+---
+
+<nav class="next container" aria-label="Next page">
+  <a class="link reveal" href={href}>
+    <span class="eyebrow">Up next</span>
+    <span class="display title">{label} <span class="arrow" aria-hidden="true">→</span></span>
+    <span class="teaser">{teaser}</span>
+  </a>
+</nav>
+
+<style>
+  .next {
+    padding-top: 128px;
+    padding-bottom: 96px;
+  }
+
+  .link {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 40px 0;
+    border-top: 1px solid var(--edge);
+  }
+
+  .title {
+    font-size: clamp(44px, 8vw, 96px);
+    line-height: 1;
+  }
+
+  .arrow {
+    display: inline-block;
+    transition: transform var(--t-med) var(--ease);
+  }
+
+  .teaser {
+    max-width: 480px;
+    color: var(--mute);
+    line-height: 1.6;
+  }
+
+  @media (hover: hover) {
+    .link:hover .arrow {
+      transform: translateX(12px);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .next {
+      padding-top: 88px;
+      padding-bottom: 56px;
+    }
+  }
+</style>

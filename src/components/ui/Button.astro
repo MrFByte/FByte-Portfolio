@@ -1,0 +1,71 @@
+---
+/** Pill call-to-action link. `solid` for the primary action, `ghost` for the rest. */
+interface Props {
+  href: string;
+  variant?: 'solid' | 'ghost';
+  arrow?: boolean;
+}
+
+const { href, variant = 'solid', arrow = false } = Astro.props;
+---
+
+<a class:list={['btn', `btn-${variant}`]} href={href}>
+  <slot />
+  {arrow && <span class="arrow" aria-hidden="true">→</span>}
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 26px;
+    border: 1px solid var(--fg);
+    border-radius: var(--r-pill);
+    font: 600 15px var(--font-body);
+    cursor: pointer;
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease,
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .btn-solid {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--fg);
+  }
+
+  .arrow {
+    transition: transform 0.25s ease;
+  }
+
+  @media (hover: hover) {
+    .btn-solid:hover {
+      transform: translateY(-3px);
+      box-shadow:
+        0 14px 30px -12px var(--glow),
+        0 0 0 6px var(--glow);
+    }
+
+    .btn-ghost:hover {
+      background: var(--fg);
+      color: var(--bg);
+      transform: translateY(-3px);
+    }
+
+    .btn:hover .arrow {
+      transform: translateX(4px);
+    }
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+</style>

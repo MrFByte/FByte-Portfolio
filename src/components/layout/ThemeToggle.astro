@@ -1,0 +1,88 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+
+<button class="theme-toggle mono" type="button" data-theme-toggle>
+  <span class="when-dark">
+    <Icon name="sun" />
+    <span aria-hidden="true">Light</span>
+    <span class="sr-only">Switch to light theme</span>
+  </span>
+  <span class="when-light">
+    <Icon name="moon" />
+    <span aria-hidden="true">Dark</span>
+    <span class="sr-only">Switch to dark theme</span>
+  </span>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const media = matchMedia('(prefers-color-scheme: dark)');
+
+  const save = (value: string) => {
+    try {
+      localStorage.setItem('theme', value);
+    } catch {
+      /* private mode: theme still applies for this visit */
+    }
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      save(next);
+    });
+  });
+
+  // Follow the OS while the visitor has not chosen a theme themselves.
+  media.addEventListener('change', (event) => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('theme');
+    } catch {
+      /* ignore */
+    }
+    if (!saved) root.dataset.theme = event.matches ? 'dark' : 'light';
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    min-width: var(--tap);
+    height: var(--tap);
+    padding: 0 14px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    color: var(--fg);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      transform 0.25s ease,
+      background-color 0.3s;
+  }
+
+  .when-dark,
+  .when-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  :global(:root[data-theme='dark']) .when-light,
+  :global(:root[data-theme='light']) .when-dark {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .theme-toggle:hover {
+      transform: rotate(-6deg) scale(1.05);
+    }
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.95);
+  }
+</style>

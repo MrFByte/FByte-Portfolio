@@ -1,0 +1,83 @@
+---
+import { STATUS_URL } from '../../data/site';
+---
+
+<p class="status mono rise" style="--d: 0.05s" data-status data-url={STATUS_URL}>
+  <span class="pulse" aria-hidden="true"></span>
+  <span data-status-text aria-live="polite">Open to work &amp; freelance</span>
+</p>
+
+<script>
+  interface Status {
+    openToWork?: boolean;
+    message?: string;
+  }
+
+  const pill = document.querySelector<HTMLElement>('[data-status]');
+  const text = pill?.querySelector<HTMLElement>('[data-status-text]');
+  const url = pill?.dataset.url;
+
+  if (pill && text && url) {
+    fetch(url, { cache: 'no-store' })
+      .then((res) => (res.ok ? (res.json() as Promise<Status>) : null))
+      .then((status) => {
+        if (!status) return;
+        const open = status.openToWork !== false;
+        text.textContent = status.message?.trim() || (open ? 'Open to work' : 'Not available right now');
+        pill.classList.toggle('off', !open);
+      })
+      .catch(() => {
+        /* keep the server-rendered default */
+      });
+  }
+</script>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px 10px 14px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    font-size: 13px;
+  }
+
+  .pulse {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--fg);
+  }
+
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1px solid var(--fg);
+    border-radius: 50%;
+    animation: ping 1.8s ease-out infinite;
+  }
+
+  .off .pulse {
+    background: var(--mute);
+  }
+
+  .off .pulse::after {
+    display: none;
+  }
+
+  @keyframes ping {
+    from {
+      transform: scale(0.5);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+</style>

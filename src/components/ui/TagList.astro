@@ -1,0 +1,33 @@
+---
+/** A wrapping list of mono pill tags (tech stacks, chapter keywords). */
+interface Props {
+  items: readonly string[];
+  label?: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<ul class="tags" aria-label={label}>
+  {items.map((item) => <li class="tag mono">{item}</li>)}
+</ul>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 12px;
+    font-weight: 500;
+  }
+</style>

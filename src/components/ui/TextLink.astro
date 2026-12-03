@@ -1,0 +1,47 @@
+---
+/**
+ * Underline-on-hover text link with a trailing glyph. External links open in a
+ * new tab and say so to screen readers.
+ */
+interface Props {
+  href: string;
+  glyph?: '↗' | '→' | '↑';
+  external?: boolean;
+  srLabel?: string;
+}
+
+const { href, glyph, external = /^https?:/.test(href), srLabel } = Astro.props;
+---
+
+<a
+  class="link"
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <slot />
+  {srLabel && <span class="sr-only">{srLabel}</span>}
+  {external && <span class="sr-only">(opens in a new tab)</span>}
+  {glyph && <span aria-hidden="true">{glyph}</span>}
+</a>
+
+<style>
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--tap);
+    font: 500 14px var(--font-body);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--t-fast),
+      gap var(--t-fast);
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      border-color: var(--fg);
+      gap: 12px;
+    }
+  }
+</style>

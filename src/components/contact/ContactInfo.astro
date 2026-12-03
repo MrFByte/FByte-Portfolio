@@ -1,0 +1,122 @@
+---
+import Icon from '../ui/Icon.astro';
+import { profile } from '../../data/site';
+---
+
+<ul class="rows">
+  <li class="crow">
+    <span class="cicon"><Icon name="mail" size={20} /></span>
+    <div class="value">
+      <p class="mono key">EMAIL</p>
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    </div>
+    <button type="button" class="copy mono" data-copy={profile.email}>
+      <span data-copy-label>Copy</span>
+      <span class="sr-only"> email address</span>
+    </button>
+  </li>
+  <li class="crow">
+    <span class="cicon"><Icon name="phone" size={20} /></span>
+    <div class="value">
+      <p class="mono key">PHONE</p>
+      <a href={profile.phone.href}>{profile.phone.display}</a>
+    </div>
+  </li>
+</ul>
+<p class="sr-only" aria-live="polite" data-copy-status></p>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]');
+  const label = button?.querySelector<HTMLElement>('[data-copy-label]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  let timer: number | undefined;
+
+  button?.addEventListener('click', async () => {
+    const value = button.dataset.copy ?? '';
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      ok = false;
+    }
+    if (label) label.textContent = ok ? 'Copied ✓' : 'Press ⌘C';
+    if (status) status.textContent = ok ? 'Email address copied to clipboard' : 'Copy failed';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      if (label) label.textContent = 'Copy';
+    }, 1800);
+  });
+</script>
+
+<style>
+  .rows {
+    padding-top: 12px;
+  }
+
+  .crow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--inv-fg) 18%, transparent);
+    transition: padding 0.3s;
+  }
+
+  @media (hover: hover) {
+    .crow:hover {
+      padding-left: 10px;
+    }
+  }
+
+  .cicon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid color-mix(in srgb, var(--inv-fg) 30%, transparent);
+    border-radius: 50%;
+  }
+
+  .value {
+    min-width: 0;
+  }
+
+  .key {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+  }
+
+  .value a {
+    display: inline-block;
+    padding: 4px 0;
+    font-size: 17px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .copy {
+    flex: none;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    margin-left: auto;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--inv-fg) 30%, transparent);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--inv-fg);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--t-fast);
+  }
+
+  @media (hover: hover) {
+    .copy:hover {
+      background: var(--inv-fg);
+      color: var(--inv-bg);
+    }
+  }
+</style>

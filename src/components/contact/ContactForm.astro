@@ -1,0 +1,222 @@
+---
+import FormField from './FormField.astro';
+import Icon from '../ui/Icon.astro';
+import { CONTACT_ENDPOINT, profile } from '../../data/site';
+---
+
+<div class="wrap" data-contact data-endpoint={CONTACT_ENDPOINT} data-email={profile.email}>
+  <form class="form" data-contact-form>
+    <div class="row">
+      <FormField id="cf-name" name="name" label="Name" placeholder="Your name" autocomplete="name" required />
+      <FormField id="cf-phone" name="phone" label="Phone" type="tel" placeholder="+91 …" autocomplete="tel" optional />
+    </div>
+    <FormField id="cf-email" name="email" label="Email" type="email" placeholder="you@company.com" autocomplete="email" required />
+    <FormField id="cf-msg" name="message" label="Message" type="textarea" placeholder="Tell me about the role or project…" required />
+
+    <!-- Honeypot: hidden from people, filled in by bots. -->
+    <div class="hp" aria-hidden="true">
+      <label for="cf-company">Company</label>
+      <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <p class="error" role="alert" data-contact-error hidden>
+      <Icon name="alert" />
+      <span>Couldn't send right now. Please email <a href={`mailto:${profile.email}`}>{profile.email}</a> instead.</span>
+    </p>
+
+    <button type="submit" class="send" data-contact-submit>
+      <span data-contact-label>Send message</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </form>
+
+  <div class="done" data-contact-done hidden tabindex="-1">
+    <span class="tick"><Icon name="check" size={28} /></span>
+    <h3 class="display">Message sent.</h3>
+    <p>Thanks for reaching out. I'll reply within a day or two.</p>
+    <button type="button" class="again mono" data-contact-reset>Send another</button>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-contact]');
+  const form = root?.querySelector<HTMLFormElement>('[data-contact-form]');
+  const done = root?.querySelector<HTMLElement>('[data-contact-done]');
+  const error = root?.querySelector<HTMLElement>('[data-contact-error]');
+  const submit = root?.querySelector<HTMLButtonElement>('[data-contact-submit]');
+  const label = root?.querySelector<HTMLElement>('[data-contact-label]');
+  const endpoint = root?.dataset.endpoint ?? '';
+
+  const setBusy = (busy: boolean) => {
+    if (!submit || !label) return;
+    submit.disabled = busy;
+    submit.setAttribute('aria-busy', String(busy));
+    label.textContent = busy ? 'Sending…' : 'Send message';
+  };
+
+  const showDone = (sent: boolean) => {
+    if (!form || !done) return;
+    form.hidden = sent;
+    done.hidden = !sent;
+    (sent ? done : form.querySelector<HTMLInputElement>('input'))?.focus();
+  };
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (data.company) return showDone(true); // bot: pretend it worked
+    delete data.company;
+
+    if (error) error.hidden = true;
+    setBusy(true);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      form.reset();
+      showDone(true);
+    } catch {
+      if (error) error.hidden = false;
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  root?.querySelector('[data-contact-reset]')?.addEventListener('click', () => showDone(false));
+</script>
+
+<style>
+  .wrap {
+    position: relative;
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .form[hidden],
+  .done[hidden],
+  .error[hidden] {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .error {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: var(--inv-danger);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .error a {
+    text-decoration: underline;
+  }
+
+  .send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--inv-fg);
+    color: var(--inv-bg);
+    font: 600 15px var(--font-body);
+    cursor: pointer;
+    transition:
+      transform 0.25s,
+      box-shadow 0.25s,
+      opacity 0.25s;
+  }
+
+  @media (hover: hover) {
+    .send:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--inv-fg) 18%, transparent);
+    }
+  }
+
+  .send:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .send:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .done {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 16px;
+    min-height: 100%;
+    padding: 24px 0;
+    animation: rise var(--t-slow) var(--ease);
+  }
+
+  .done:focus {
+    outline: none;
+  }
+
+  .tick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border: 1px solid color-mix(in srgb, var(--inv-fg) 30%, transparent);
+    border-radius: 50%;
+  }
+
+  .done h3 {
+    font-size: 36px;
+  }
+
+  .done p {
+    line-height: 1.6;
+    opacity: 0.75;
+  }
+
+  .again {
+    min-height: var(--tap);
+    padding: 0 16px;
+    border: 1px solid color-mix(in srgb, var(--inv-fg) 30%, transparent);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--inv-fg);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .again:hover {
+      background: var(--inv-fg);
+      color: var(--inv-bg);
+    }
+  }
+</style>

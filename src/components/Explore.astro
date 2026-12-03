@@ -1,0 +1,109 @@
+---
+/** Home-page doorway to the three inner pages. */
+import { journey } from '../data/journey';
+import { projects } from '../data/projects';
+import { posts } from '../data/content';
+
+const newest = journey[0]?.year ?? '';
+const oldest = journey.at(-1)?.year ?? '';
+
+const doors = [
+  {
+    index: '01',
+    label: 'Journey',
+    href: '/journey/',
+    text: `From shipping AI products in ${newest} back to circuits and teaching in ${oldest}.`,
+  },
+  {
+    index: '02',
+    label: 'Work',
+    href: '/work/',
+    text: `${projects.length} projects across AI, full stack and IoT, with demos and code.`,
+  },
+  {
+    index: '03',
+    label: 'Blog',
+    href: '/blog/',
+    text: `${posts.length} posts explaining algorithms and databases in plain language.`,
+  },
+];
+---
+
+<section class="sec container" aria-labelledby="explore-title">
+  <h2 class="sr-only" id="explore-title">Explore</h2>
+  <ul class="doors">
+    {
+      doors.map((door) => (
+        <li class="reveal">
+          <a class="door" href={door.href}>
+            <span class="mono idx">{door.index}</span>
+            <span class="display label">
+              {door.label} <span aria-hidden="true">→</span>
+            </span>
+            <span class="text">{door.text}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .doors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .door {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 32px 28px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    transition:
+      transform 0.4s var(--ease),
+      border-color 0.3s,
+      box-shadow 0.4s;
+  }
+
+  .idx,
+  .text {
+    color: var(--mute);
+  }
+
+  .idx {
+    font-size: 13px;
+  }
+
+  .label {
+    font-size: clamp(32px, 3.6vw, 44px);
+    line-height: 1.05;
+  }
+
+  .text {
+    line-height: 1.6;
+  }
+
+  @media (hover: hover) {
+    .door:hover {
+      transform: translateY(-6px);
+      border-color: var(--fg);
+      box-shadow: 0 30px 60px -30px var(--glow);
+    }
+  }
+
+  .door:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 960px) {
+    .doors {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+</style>

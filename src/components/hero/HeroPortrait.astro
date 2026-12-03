@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { orbitChips, profile } from '../../data/site';
+
+/*
+ * Drop a transparent cut-out photo at src/assets/portrait.png (or .webp/.avif)
+ * and it replaces the placeholder silhouette automatically.
+ */
+const found = import.meta.glob<ImageMetadata>('../../assets/portrait.{png,webp,avif}', {
+  eager: true,
+  import: 'default',
+});
+const portrait = Object.values(found)[0];
+---
+
+<div class="photo-wrap rise" style="--d: 0.3s">
+  <div class="blob">
+    {
+      portrait ? (
+        <Image
+          class="photo"
+          src={portrait}
+          alt={`Portrait of ${profile.name}`}
+          widths={[340, 440, 880]}
+          sizes="(max-width: 960px) 340px, 440px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      ) : (
+        <div class="slot" aria-hidden="true">
+          <svg viewBox="0 0 200 220" width="70%">
+            <circle cx="100" cy="70" r="42" fill="currentColor" opacity="0.35" />
+            <path d="M20 220c0-52 36-88 80-88s80 36 80 88z" fill="currentColor" opacity="0.35" />
+          </svg>
+        </div>
+      )
+    }
+  </div>
+  <ul aria-label="Focus areas">
+    {orbitChips.map((chip, i) => <li class={`orbit mono o${i + 1}`}>{chip}</li>)}
+  </ul>
+</div>
+
+<style>
+  .photo-wrap {
+    position: relative;
+    justify-self: center;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 4 / 5;
+  }
+
+  .blob {
+    position: absolute;
+    inset: 8% 4% 0 4%;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: 220px 220px 32px 32px;
+    background: radial-gradient(120% 80% at 50% 0%, var(--card2), var(--bg) 70%);
+  }
+
+  .blob::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(circle at 50% 40%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at 50% 40%, #000, transparent 75%);
+  }
+
+  .photo {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 92%;
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+  .slot {
+    position: absolute;
+    inset: 14% 10% 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    color: var(--mute);
+  }
+
+  .orbit {
+    position: absolute;
+    padding: 10px 16px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-pill);
+    background: var(--card);
+    box-shadow: 0 10px 30px -14px var(--glow);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .o1 { top: 6%; left: -4%; }
+  .o2 { top: 30%; right: -6%; animation-delay: -1.5s; }
+  .o3 { bottom: 26%; left: -8%; animation-delay: -3s; }
+  .o4 { bottom: 6%; right: 0; animation-delay: -4.5s; }
+
+  @keyframes float {
+    0%,
+    100% { translate: 0 0; }
+    50% { translate: 0 -12px; }
+  }
+
+  @media (max-width: 960px) {
+    .photo-wrap {
+      order: -1;
+      max-width: 340px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .o2 { right: -2%; }
+    .o3 { left: -2%; }
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<BaseLayout title="Page not found — Farhan Mahmood" description="This page does not exist.">
+  <main id="main" class="nf container">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="display title">Lost the signal.</h1>
+    <p class="text">The page you are looking for moved or never existed.</p>
+    <Button href="/" arrow>Back home</Button>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    min-height: 100svh;
+  }
+
+  .title {
+    font-size: clamp(48px, 9vw, 112px);
+    line-height: 1;
+  }
+
+  .text {
+    max-width: 420px;
+    color: var(--mute);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+</style>

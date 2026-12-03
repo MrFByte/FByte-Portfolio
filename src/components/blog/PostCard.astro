@@ -1,0 +1,120 @@
+---
+import type { Post } from '../../data/content';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+---
+
+<article class="post reveal">
+  <div class="meta mono pmute">
+    <time datetime={post.iso}>{post.date}</time>
+    <span>{post.readTime}</span>
+  </div>
+  <h3 class="display title">
+    <a href={post.url} target="_blank" rel="noopener noreferrer" class="stretched">
+      {post.title}<span class="sr-only"> (opens Medium in a new tab)</span>
+    </a>
+  </h3>
+  <p class="pmute excerpt">{post.excerpt}</p>
+  <span class="cta" aria-hidden="true">Read more →</span>
+</article>
+
+<style>
+  .post {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px;
+    overflow: hidden;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-lg);
+    background: var(--card);
+    transition:
+      color 0.4s,
+      transform 0.4s;
+  }
+
+  .post::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fg);
+    transform: translateY(101%);
+    transition: transform 0.5s var(--ease);
+  }
+
+  /* The heading link covers the whole card, so one tab stop opens the post. */
+  .stretched::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .stretched:focus-visible {
+    outline: none;
+  }
+
+  .post:has(.stretched:focus-visible) {
+    outline: 2px solid var(--fg);
+    outline-offset: 3px;
+  }
+
+  .post:hover,
+  .post:has(.stretched:focus-visible) {
+    color: var(--bg);
+    transform: translateY(-4px);
+  }
+
+  .post:hover::before,
+  .post:has(.stretched:focus-visible)::before {
+    transform: translateY(0);
+  }
+
+  .post:hover .pmute,
+  .post:has(.stretched:focus-visible) .pmute {
+    color: var(--bg);
+    opacity: 0.75;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .pmute {
+    color: var(--mute);
+    transition: color 0.4s;
+  }
+
+  .title {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+
+  .excerpt {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .cta {
+    margin-top: auto;
+    padding-top: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .post {
+      padding: 28px 24px;
+    }
+  }
+</style>

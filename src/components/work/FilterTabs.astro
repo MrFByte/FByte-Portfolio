@@ -1,0 +1,51 @@
+---
+import { categories } from '../../data/projects';
+---
+
+<div class="tabs" role="group" aria-label="Filter projects by category">
+  {
+    categories.map((category) => (
+      <button
+        type="button"
+        class="tab"
+        aria-pressed={category === 'All' ? 'true' : 'false'}
+        data-filter={category}
+      >
+        {category}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab {
+    min-height: var(--tap);
+    padding: 0 18px;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--mute);
+    font: 500 14px var(--font-body);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  @media (hover: hover) {
+    .tab:hover {
+      color: var(--fg);
+      border-color: var(--fg);
+    }
+  }
+
+  .tab[aria-pressed='true'] {
+    border-color: var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+  }
+</style>

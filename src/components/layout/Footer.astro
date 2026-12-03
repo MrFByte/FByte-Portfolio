@@ -1,0 +1,44 @@
+---
+import TextLink from '../ui/TextLink.astro';
+import { profile, socials } from '../../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer container">
+  <p class="mono note">© {year} {profile.name} · Built with care, sensors optional.</p>
+  <ul class="links">
+    {
+      socials.map((social) => (
+        <li>
+          <TextLink href={social.href}>{social.label}</TextLink>
+        </li>
+      ))
+    }
+    <li><TextLink href="#main" glyph="↑">Back to top</TextLink></li>
+  </ul>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 40px;
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--edge);
+  }
+
+  .note {
+    color: var(--mute);
+    font-size: 13px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+</style>
