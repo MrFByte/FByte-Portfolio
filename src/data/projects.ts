@@ -1,3 +1,14 @@
+import type { ImageMetadata } from 'astro';
+import dburst from '../assets/projects/dburst.png';
+import studyzed from '../assets/projects/studyzed.png';
+import gitgauge from '../assets/projects/gitgauge.png';
+import sportsmaxx from '../assets/projects/sportsmaxx.png';
+import cocooking from '../assets/projects/cocooking.png';
+import letschatbuddy from '../assets/projects/letschatbuddy.png';
+import eezystore from '../assets/projects/eezystore.png';
+import deltaTms from '../assets/projects/delta-tms.jpg';
+import aquatika from '../assets/projects/aquatika.png';
+
 export const categories = ['All', 'AI', 'Full Stack', 'IoT'] as const;
 export type Category = Exclude<(typeof categories)[number], 'All'>;
 
@@ -6,8 +17,8 @@ export interface Project {
   category: Category;
   summary: string;
   stack: string[];
-  /** Remote screenshot (i.postimg.cc). Omit to show the patterned placeholder. */
-  image?: string;
+  /** Screenshot in src/assets/projects. Omit to show the patterned placeholder. */
+  image?: ImageMetadata;
   demoUrl?: string;
   codeUrl?: string;
 }
@@ -30,7 +41,7 @@ export const projects: Project[] = [
     summary:
       'Describe an interface in plain language and get a live, editable UI. Every LLM response is validated against a component schema, and edits are JSON Patches, so undo needs no new LLM call.',
     stack: ['Django', 'React', 'Groq', 'Gemini', 'Redis'],
-    image: 'https://i.postimg.cc/VkVFdSJ0/DBurst-AI-Frontend-Builder.png',
+    image: dburst,
     demoUrl: 'https://dburst-ui-generator.vercel.app',
     codeUrl: gh('dburst-UI-generator'),
   },
@@ -40,8 +51,7 @@ export const projects: Project[] = [
     summary:
       'A tutoring platform built as microservices: users, sessions, payments, notifications and video, connected by Kafka events and deployed on Kubernetes on GCP.',
     stack: ['Django', 'Kafka', 'Kubernetes', 'Stripe', 'React'],
-    image:
-      'https://i.postimg.cc/vBgbL9hc/Colorful-Modern-Illustrated-Learning-and-Technology-School-Project-Education-Presentation.png',
+    image: studyzed,
     demoUrl: 'https://frontend-study-zed.vercel.app',
     codeUrl: gh('StudyZed-Backend'),
   },
@@ -51,7 +61,7 @@ export const projects: Project[] = [
     summary:
       'Screens candidates from their GitHub profiles. Scores skills 1 to 5 with evidence, runs jobs in the background, and validates every LLM report with Pydantic.',
     stack: ['FastAPI', 'Groq', 'Gemini', 'Redis', 'PostgreSQL'],
-    image: 'https://i.postimg.cc/k4L7YvYG/git-gauge.png',
+    image: gitgauge,
     demoUrl: 'https://gitgauge.onrender.com/',
     codeUrl: gh('GitGauge'),
   },
@@ -61,7 +71,7 @@ export const projects: Project[] = [
     summary:
       'A sports-gear store with Razorpay payments and refunds, coupons, an admin dashboard and PDF and Excel reports, deployed with Docker and Nginx on AWS EC2.',
     stack: ['Django', 'PostgreSQL', 'Razorpay', 'Docker', 'AWS'],
-    image: 'https://i.postimg.cc/DyQqrpx4/sportsmaxx.png',
+    image: sportsmaxx,
     codeUrl: gh('Sportsmaxx-Dockerized'),
   },
   {
@@ -70,7 +80,7 @@ export const projects: Project[] = [
     summary:
       'A cooking assistant for beginners. Tell it what is in your kitchen and it walks you through a meal step by step.',
     stack: ['React', 'Supabase', 'Gemini', 'Groq'],
-    image: 'https://i.postimg.cc/s2B9CVDH/cocooking-cooking-assistent.png',
+    image: cocooking,
     demoUrl: 'https://co-cooking-react-repo.vercel.app',
     codeUrl: gh('co-cooking---React-Repo'),
   },
@@ -80,7 +90,7 @@ export const projects: Project[] = [
     summary:
       'Connect, express interest, and chat in real time once the interest is accepted. WebSockets on Django Channels with Redis.',
     stack: ['React', 'Django', 'WebSocket', 'Redis'],
-    image: 'https://i.postimg.cc/nrBS0sJn/Screenshot-From-2025-06-21-15-13-00.png',
+    image: letschatbuddy,
     demoUrl: 'https://lets-chat-buddy.vercel.app/',
     codeUrl: gh('LetsChatBuddy'),
   },
@@ -89,7 +99,7 @@ export const projects: Project[] = [
     category: 'Full Stack',
     summary: 'An online store template anyone can clone and configure for their own shop.',
     stack: ['React', 'Tailwind', 'Django', 'JWT'],
-    image: 'https://i.postimg.cc/L8T7cZZX/Screenshot-From-2025-06-21-15-11-42.png',
+    image: eezystore,
     demoUrl: 'https://eezy-store.vercel.app/',
     codeUrl: gh('Eezy-Store'),
   },
@@ -99,7 +109,7 @@ export const projects: Project[] = [
     summary:
       'Monitors, protects and analyses distribution substations. Sensor readings stream to Google Sheets for analysis, with a voice assistant for alerts.',
     stack: ['Embedded C', 'Sensors', 'IoT', 'Data Analytics'],
-    image: 'https://i.postimg.cc/MTspH4Bk/photo-2025-06-21-13-54-14.jpg',
+    image: deltaTms,
   },
   {
     title: 'Aquatika',
@@ -107,7 +117,7 @@ export const projects: Project[] = [
     summary:
       'A sensor-driven aquaponics system for urban farming that keeps fish and plants in balance automatically.',
     stack: ['IoT', 'Sensors', 'Aquaponics'],
-    image: 'https://i.postimg.cc/RZQ9qyrP/aquatikka.png',
+    image: aquatika,
   },
 ];
 
